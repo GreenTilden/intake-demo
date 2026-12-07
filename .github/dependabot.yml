@@ -1,0 +1,72 @@
+# Dependency update cadence (c135 L28).
+# One grouped pull request a week per ecosystem for patch and minor updates.
+# Majors arrive on their own, with related packages moved together.
+# Security fixes arrive when GitHub publishes them, grouped into one pull request.
+# check.yml builds every pull request. Public repo: every merge waits for Darren.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:00" # UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      patch-and-minor:
+        update-types: [minor, patch]
+        patterns: ["*"]
+      vite-major:
+        update-types: [major]
+        patterns: [vite, "@vitejs/*", "vite-plugin-*", vitest]
+      vue-major:
+        update-types: [major]
+        patterns: [vue, vue-router, "@vue/*", vue-tsc, typescript, pinia]
+      react-major:
+        update-types: [major]
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
+      eslint-major:
+        update-types: [major]
+        patterns: [eslint, "@eslint/*", "eslint-plugin-*", typescript-eslint, globals]
+
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:00" # UTC
+    open-pull-requests-limit: 3
+    # Every line here is a ">=" floor, so a fresh install already gets the newest release.
+    # increase-if-necessary keeps version updates quiet; security fixes still raise the floor.
+    versioning-strategy: increase-if-necessary
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      patch-and-minor:
+        update-types: [minor, patch]
+        patterns: ["*"]
+      web-stack-major:
+        update-types: [major]
+        patterns: [fastapi, starlette, "uvicorn*", "pydantic*", httpx]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:00" # UTC
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      actions-patch-and-minor:
+        update-types: [minor, patch]
+        patterns: ["*"]
